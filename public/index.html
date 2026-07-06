@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Management System - Live Demo Dashboard</title>
+  <!-- Google Fonts: Inter and Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient-start: #0a0b10;
+      --bg-gradient-end: #12131a;
+      --card-bg: rgba(25, 27, 38, 0.45);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-color: #6366f1; /* Indigo */
+      --accent-color-hover: #4f46e5;
+      --success-color: #10b981; /* Emerald */
+      --danger-color: #ef4444; /* Rose */
+      --warning-color: #f59e0b; /* Amber */
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --terminal-bg: #1e1e2f;
+      --font-outfit: 'Outfit', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-inter);
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(10, 11, 16, 0.6);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-badge {
+      width: 2.5rem;
+      height: 2.5rem;
+      background: linear-gradient(135deg, var(--accent-color), #8b5cf6);
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: var(--font-outfit);
+      font-size: 1.25rem;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    h1 {
+      font-family: var(--font-outfit);
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success-color);
+      box-shadow: 0 0 10px var(--success-color);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.6; }
+    }
+
+    main {
+      flex: 1;
+      padding: 2.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Glassmorphism Panel */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(99, 102, 241, 0.25);
+    }
+
+    h2 {
+      font-family: var(--font-outfit);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.75rem;
+    }
+
+    h2 svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--accent-color);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 600px) {
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+
+    label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    input, select {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.625rem;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-family: var(--font-inter);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-color), #4f46e5);
+      color: white;
+      border: none;
+      border-radius: 0.625rem;
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-inter);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      margin-top: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+      background: linear-gradient(135deg, #4f46e5, var(--accent-color));
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* Scenario Automation Block */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .scenario-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .scenario-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text-main);
+    }
+
+    .scenario-desc {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Terminal Console */
+    .terminal-header {
+      background: rgba(30, 30, 47, 0.95);
+      border-top-left-radius: 0.75rem;
+      border-top-right-radius: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 0.375rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background-color: var(--danger-color); }
+    .dot-yellow { background-color: var(--warning-color); }
+    .dot-green { background-color: var(--success-color); }
+
+    .terminal-title {
+      font-family: var(--font-outfit);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .terminal-body {
+      background: var(--terminal-bg);
+      border-bottom-left-radius: 0.75rem;
+      border-bottom-right-radius: 0.75rem;
+      height: 480px;
+      padding: 1.25rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8125rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: inset 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .log-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      animation: fadeIn 0.3s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      padding-bottom: 0.75rem;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-meta {
+      display: flex;
+      gap: 0.75rem;
+      font-weight: 600;
+    }
+
+    .method-badge {
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      color: white;
+    }
+
+    .method-post { background-color: var(--accent-color); }
+    .method-get { background-color: var(--success-color); }
+
+    .status-code {
+      color: var(--success-color);
+    }
+
+    .status-code.code-error {
+      color: var(--danger-color);
+    }
+
+    .url-text {
+      color: #38bdf8;
+    }
+
+    .log-json {
+      white-space: pre-wrap;
+      color: #e5e7eb;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      margin-top: 0.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .clear-logs-btn {
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: color 0.2s ease;
+      background: none;
+      border: none;
+    }
+
+    .clear-logs-btn:hover {
+      color: var(--text-main);
+    }
+
+    footer {
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      background: rgba(10, 11, 16, 0.4);
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-badge">V</div>
+      <div>
+        <h1>CMS Live Dashboard</h1>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">DynamoDB In-Memory Emulator Mode</p>
+      </div>
+    </div>
+    
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      Server Online
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Forms -->
+    <div class="left-column">
+      
+      <!-- Panel: Create Course Offering -->
+      <div class="panel">
+        <h2>
+          <!-- Course svg -->
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
+          </svg>
+          Add Course Offering
+        </h2>
+        <form id="addCourseForm" class="form-grid">
+          <div class="form-group full-width">
+            <label for="course_name">Course Name</label>
+            <input type="text" id="course_name" value="JAVA" required placeholder="e.g. JAVA">
+          </div>
+          <div class="form-group">
+            <label for="instructor_name">Instructor</label>
+            <input type="text" id="instructor_name" value="JAMES" required placeholder="e.g. JAMES">
+          </div>
+          <div class="form-group">
+            <label for="start_date">Start Date (ddmmyyyy)</label>
+            <input type="text" id="start_date" value="15062022" required placeholder="e.g. 15062022">
+          </div>
+          <div class="form-group">
+            <label for="min_employees">Min Employees</label>
+            <input type="number" id="min_employees" value="1" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="max_employees">Max Employees</label>
+            <input type="number" id="max_employees" value="2" min="1" required>
+          </div>
+          <div class="form-group full-width">
+            <button type="submit" class="btn">Create Course Offering</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Panel: Register Employee -->
+      <div class="panel">
+        <h2>
+          <!-- Register svg -->
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+          </svg>
+          Register for Course
+        </h2>
+        <form id="registerForm" class="form-grid">
+          <div class="form-group">
+            <label for="employee_name">Employee Name</label>
+            <input type="text" id="employee_name" value="ANDY" required placeholder="e.g. ANDY">
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" value="ANDY@GMAIL.COM" required placeholder="e.g. name@domain.com">
+          </div>
+          <div class="form-group full-width">
+            <label for="reg_course_id">Course Offering ID</label>
+            <input type="text" id="reg_course_id" value="OFFERING-JAVA-JAMES" required placeholder="OFFERING-<COURSE>-<INSTRUCTOR>">
+          </div>
+          <div class="form-group full-width">
+            <button type="submit" class="btn">Register Employee</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Panel: Allotment & Cancellation -->
+      <div class="panel">
+        <h2>
+          <!-- Tools svg -->
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"></path>
+          </svg>
+          Course Allotment & Cancel
+        </h2>
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <form id="allotForm" class="form-grid">
+            <div class="form-group">
+              <label for="allot_course_id">Course Offering ID</label>
+              <input type="text" id="allot_course_id" value="OFFERING-JAVA-JAMES" required>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn" style="width: 100%;">Run Allotment</button>
+            </div>
+          </form>
+          
+          <form id="cancelForm" class="form-grid" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+            <div class="form-group">
+              <label for="cancel_registration_id">Registration ID</label>
+              <input type="text" id="cancel_registration_id" value="ANDY-OFFERING-JAVA-JAMES" required>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn-secondary" style="width: 100%; border-color: rgba(239, 68, 68, 0.4); color: var(--danger-color);">Cancel Registration</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Console Logs & Automation -->
+    <div class="right-column">
+      
+      <!-- Panel: Demo Automation Scenarios -->
+      <div class="panel">
+        <h2>
+          <!-- Play svg -->
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Quick Demo Automations
+        </h2>
+        <div class="scenario-grid">
+          
+          <div class="scenario-card">
+            <div>
+              <div class="scenario-title">Scenario A: Allotment Confirmed</div>
+              <div class="scenario-desc">Creates a JAVA course offering with capacity limits, registers 2 employees, and successfully allots it.</div>
+            </div>
+            <button onclick="runScenarioA()" class="btn btn-secondary" style="font-size: 0.75rem;">Run Scenario A</button>
+          </div>
+
+          <div class="scenario-card">
+            <div>
+              <div class="scenario-title">Scenario B: Auto-Cancelled</div>
+              <div class="scenario-desc">Creates a PYTHON course requiring min 3 employees, registers only 2, and allots (results in cancellation).</div>
+            </div>
+            <button onclick="runScenarioB()" class="btn btn-secondary" style="font-size: 0.75rem;">Run Scenario B</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Terminal logs console -->
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <div class="dot dot-red"></div>
+            <div class="dot dot-yellow"></div>
+            <div class="dot dot-green"></div>
+          </div>
+          <div class="terminal-title">LIVE API LOGS CONSOLE</div>
+          <button class="clear-logs-btn" onclick="clearLogs()">Clear</button>
+        </div>
+        <div class="terminal-body" id="logsTerminal">
+          <div style="color: var(--text-muted); font-style: italic; text-align: center; margin-top: auto; margin-bottom: auto;" id="emptyLogsText">
+            Execute a request or run an automation scenario to inspect the API logs...
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    Course Management System Demo Dashboard &copy; 2026. Custom simulation mode. Built for senior review call.
+  </footer>
+
+  <script>
+    const logsTerminal = document.getElementById('logsTerminal');
+    const emptyLogsText = document.getElementById('emptyLogsText');
+
+    function logRequest(method, url, requestBody, status, responseBody) {
+      if (emptyLogsText) {
+        emptyLogsText.remove();
+      }
+
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item';
+
+      const logMeta = document.createElement('div');
+      logMeta.className = 'log-meta';
+
+      const methodBadge = document.createElement('span');
+      methodBadge.className = `method-badge ${method === 'POST' ? 'method-post' : 'method-get'}`;
+      methodBadge.textContent = method;
+
+      const urlSpan = document.createElement('span');
+      urlSpan.className = 'url-text';
+      urlSpan.textContent = url;
+
+      const statusSpan = document.createElement('span');
+      const isError = status >= 400;
+      statusSpan.className = `status-code ${isError ? 'code-error' : ''}`;
+      statusSpan.textContent = `[HTTP ${status}]`;
+
+      logMeta.appendChild(methodBadge);
+      logMeta.appendChild(urlSpan);
+      logMeta.appendChild(statusSpan);
+
+      const requestText = requestBody ? `\n\n// Request Body:\n${JSON.stringify(requestBody, null, 2)}` : '';
+      const responseText = `// Response Body:\n${JSON.stringify(responseBody, null, 2)}`;
+
+      const jsonPre = document.createElement('pre');
+      jsonPre.className = 'log-json';
+      jsonPre.textContent = requestText + '\n\n' + responseText;
+
+      logItem.appendChild(logMeta);
+      logItem.appendChild(jsonPre);
+
+      logsTerminal.appendChild(logItem);
+      logsTerminal.scrollTop = logsTerminal.scrollHeight;
+    }
+
+    function clearLogs() {
+      logsTerminal.innerHTML = `
+        <div style="color: var(--text-muted); font-style: italic; text-align: center; margin-top: auto; margin-bottom: auto;" id="emptyLogsText">
+          Execute a request or run an automation scenario to inspect the API logs...
+        </div>
+      `;
+    }
+
+    // API: Add Course
+    document.getElementById('addCourseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        course_name: document.getElementById('course_name').value,
+        instructor_name: document.getElementById('instructor_name').value,
+        start_date: document.getElementById('start_date').value,
+        min_employees: parseInt(document.getElementById('min_employees').value),
+        max_employees: parseInt(document.getElementById('max_employees').value)
+      };
+
+      try {
+        const res = await fetch('/add/courseOffering', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        logRequest('POST', '/add/courseOffering', body, res.status, data);
+        
+        // Auto-fill values in other forms to help user
+        if (data.data?.success?.course_id) {
+          const cid = data.data.success.course_id;
+          document.getElementById('reg_course_id').value = cid;
+          document.getElementById('allot_course_id').value = cid;
+        }
+      } catch (err) {
+        logRequest('POST', '/add/courseOffering', body, 500, { error: err.message });
+      }
+    });
+
+    // API: Register Employee
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById('reg_course_id').value;
+      const body = {
+        employee_name: document.getElementById('employee_name').value,
+        email: document.getElementById('email').value,
+        course_id: courseId
+      };
+
+      try {
+        const res = await fetch(`/add/register/${courseId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        logRequest('POST', `/add/register/${courseId}`, body, res.status, data);
+
+        if (data.data?.success?.registration_id) {
+          document.getElementById('cancel_registration_id').value = data.data.success.registration_id;
+        }
+      } catch (err) {
+        logRequest('POST', `/add/register/${courseId}`, body, 500, { error: err.message });
+      }
+    });
+
+    // API: Allot Course
+    document.getElementById('allotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById('allot_course_id').value;
+
+      try {
+        const res = await fetch(`/allot/${courseId}`, {
+          method: 'POST'
+        });
+        const data = await res.json();
+        logRequest('POST', `/allot/${courseId}`, null, res.status, data);
+      } catch (err) {
+        logRequest('POST', `/allot/${courseId}`, null, 500, { error: err.message });
+      }
+    });
+
+    // API: Cancel Registration
+    document.getElementById('cancelForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const regId = document.getElementById('cancel_registration_id').value;
+
+      try {
+        const res = await fetch(`/cancel/${regId}`, {
+          method: 'POST'
+        });
+        const data = await res.json();
+        logRequest('POST', `/cancel/${regId}`, null, res.status, data);
+      } catch (err) {
+        logRequest('POST', `/cancel/${regId}`, null, 500, { error: err.message });
+      }
+    });
+
+    // Automation Scenario A
+    async function runScenarioA() {
+      clearLogs();
+      const logs = [];
+
+      // 1. Create Course
+      const cBody = {
+        course_name: "CLOUD-AWS",
+        instructor_name: "RICHARD",
+        start_date: "04072026",
+        min_employees: 2,
+        max_employees: 3
+      };
+      
+      let res = await fetch('/add/courseOffering', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cBody)
+      });
+      let data = await res.json();
+      logRequest('POST', '/add/courseOffering', cBody, res.status, data);
+      const courseId = data.data?.success?.course_id;
+
+      if (!courseId) return;
+
+      // 2. Register Alice
+      const regBody1 = {
+        employee_name: "ALICE",
+        email: "alice@demo.com",
+        course_id: courseId
+      };
+      res = await fetch(`/add/register/${courseId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(regBody1)
+      });
+      data = await res.json();
+      logRequest('POST', `/add/register/${courseId}`, regBody1, res.status, data);
+
+      // 3. Register Bob
+      const regBody2 = {
+        employee_name: "BOB",
+        email: "bob@demo.com",
+        course_id: courseId
+      };
+      res = await fetch(`/add/register/${courseId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(regBody2)
+      });
+      data = await res.json();
+      logRequest('POST', `/add/register/${courseId}`, regBody2, res.status, data);
+
+      // 4. Run Allotment
+      res = await fetch(`/allot/${courseId}`, { method: 'POST' });
+      data = await res.json();
+      logRequest('POST', `/allot/${courseId}`, null, res.status, data);
+    }
+
+    // Automation Scenario B
+    async function runScenarioB() {
+      clearLogs();
+      
+      // 1. Create Course
+      const cBody = {
+        course_name: "PYTHON-CORE",
+        instructor_name: "DAVE",
+        start_date: "10082026",
+        min_employees: 3, // Requires 3
+        max_employees: 5
+      };
+      
+      let res = await fetch('/add/courseOffering', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cBody)
+      });
+      let data = await res.json();
+      logRequest('POST', '/add/courseOffering', cBody, res.status, data);
+      const courseId = data.data?.success?.course_id;
+
+      if (!courseId) return;
+
+      // 2. Register Eve
+      const regBody1 = {
+        employee_name: "EVE",
+        email: "eve@demo.com",
+        course_id: courseId
+      };
+      res = await fetch(`/add/register/${courseId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(regBody1)
+      });
+      data = await res.json();
+      logRequest('POST', `/add/register/${courseId}`, regBody1, res.status, data);
+
+      // 3. Register Frank
+      const regBody2 = {
+        employee_name: "FRANK",
+        email: "frank@demo.com",
+        course_id: courseId
+      };
+      res = await fetch(`/add/register/${courseId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(regBody2)
+      });
+      data = await res.json();
+      logRequest('POST', `/add/register/${courseId}`, regBody2, res.status, data);
+
+      // 4. Run Allotment (Will Cancel since registered = 2 < min = 3)
+      res = await fetch(`/allot/${courseId}`, { method: 'POST' });
+      data = await res.json();
+      logRequest('POST', `/allot/${courseId}`, null, res.status, data);
+    }
+  </script>
+</body>
+</html>
